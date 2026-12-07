@@ -19,11 +19,19 @@ main :-
     assertz(edge(1,2,1)),
     assertz(edge(4,2,1)),
     assertz(edge(2,3,1)),
+    assertz(node(1,2)),
+    assertz(node(2,2)),
+    assertz(node(3,2)),
+    assertz(node(4,2)),
+    assertz(edge(1,2,2)),
+    assertz(edge(4,2,2)),
+    assertz(edge(2,3,2)),
+    
     test_unique_source_sink,
     writeln('test_one_source_sink: ok'),
     dfs(1, [],1,3),
     reachable_from_to(1, 3, 1, 2),
-    reachable_from_to_all(1, 3, 1, [2]).
+    reachable_from_to_all(1, 3, 2, 4).
     
 
     
