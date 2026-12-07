@@ -57,7 +57,34 @@ handle_topology_map(Body, Reponse):-
     handle_create_topology(start, Body, hande_state(0,0,0), TopologyId),
     topology_map(TopologyId, Reponse).
 
+
+read_n(N, L, P, R) :-
+    length(P, N),
+    append(P, R, L).
+
+
+handle_host(Host, Hosts):-
+    read_n(2,Host,[H,I],Rest1),
+    read_n(2,Rest1,[C,U],Rest2),
+    read_n(8,Rest2,[H7,H6,H5,H4,H3,H2,H1,H0],Rest3),
+    read_n(8,Rest3,[K7,K6,K5,K4,K3,K2,K1,K0],Hosts).
+    
+
+handle_host_resources(0, []).
+handle_host_resources(Count, Hosts):-
+    handle_host(Hosts, Rest),
+    NewCount is Count - 1,
+    handle_host_resources(NewCount, Rest).
+    
+
+
+handle_resources([H|[C | HOSTS]], Response):-
+    HostsCount is (H<< 8) + C,
+    handle_host_resources(HostsCount, HOSTS).
+    
+
 dispatch_command(payload(_Length, _Idx, [3 |Body]), Response) :- handle_topology_map(Body,Response).
+dispatch_command(payload(_Length, _Idx, [10 |Body]), Response) :- handle_resources(Body,Response).
 
 
 reverse_body(payload(Length, Idx, Acc), (payload(Length,Idx,Body))):-reverse(Acc, Body).

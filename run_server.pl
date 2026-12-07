@@ -1,4 +1,5 @@
 :- use_module(library(socket)).
+:- use_module(library(lists)).
 :-include('lib/parser/commands.pl').
 run_server(Port) :-
     setup_call_cleanup(
