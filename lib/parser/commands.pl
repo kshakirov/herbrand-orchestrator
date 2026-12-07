@@ -53,7 +53,11 @@ handle_create_topology(start, [I | [D| Rest]], hande_state(0, 0, 0),TopologyId )
   handle_create_topology(node_count, Rest, hande_state(TopologyId, 0, 0),TopologyId).
 
 
-dispatch_command(payload(_Length, _Idx, [3 |Body]),TopologyId) :- handle_create_topology(start, Body, hande_state(0,0,0), TopologyId).
+handle_topology_map(Body, Reponse):- 
+    handle_create_topology(start, Body, hande_state(0,0,0), TopologyId),
+    topology_map(TopologyId, Reponse).
+
+dispatch_command(payload(_Length, _Idx, [3 |Body]), Response) :- handle_topology_map(Body,Response).
 
 
 reverse_body(payload(Length, Idx, Acc), (payload(Length,Idx,Body))):-reverse(Acc, Body).
@@ -93,3 +97,4 @@ process_frame(Bytes, State0, _Opcode):-
 
 
 			       
+    
