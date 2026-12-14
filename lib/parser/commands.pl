@@ -62,12 +62,21 @@ read_n(N, L, P, R) :-
     length(P, N),
     append(P, R, L).
 
+bytes2_to_int(H, L, I):- I is H*256 + L.
+bytes8_to_int(H7,H6,H5,H4,H3,H2,H1,H0, I):- I is H7*256^7 + H6*256^6 + H5*256^5 + H4*256^4 +H3*256^3 +H2*256^2 +H1*256 +H0.
 
 handle_host(Host, Hosts):-
     read_n(2,Host,[H,I],Rest1),
     read_n(2,Rest1,[C,U],Rest2),
     read_n(8,Rest2,[H7,H6,H5,H4,H3,H2,H1,H0],Rest3),
-    read_n(8,Rest3,[K7,K6,K5,K4,K3,K2,K1,K0],Hosts).
+    read_n(8,Rest3,[K7,K6,K5,K4,K3,K2,K1,K0],Hosts),
+    %    host_resources(HostID, CPUCount, TotalMemory, AvailableMemory).
+    bytes2_to_int(H,I,H_i),
+    bytes2_to_int(C,U, C_c),
+    bytes8_to_int(H7,H6,H5,H4,H3,H2,H1,H0, T_m),
+    bytes8_to_int(K7,K6,K5,K4,K3,K2,K1,K0, A_m),
+    assertz(host_resources(hostId(H_i), cpuCount(C_c), totalMemory(T_m)
+			  , availableMemory(A_m))).
     
 
 handle_host_resources(0, []).
@@ -78,13 +87,17 @@ handle_host_resources(Count, Hosts):-
     
 
 
-handle_resources([H|[C | HOSTS]], Response):-
+handle_resources([H|[C | HOSTS]], Response, Length):-
     HostsCount is (H<< 8) + C,
-    handle_host_resources(HostsCount, HOSTS).
+    Length =:= HostsCount * 20 + 3,
+    retractall(host_resources(_,_,_,_)),
+    handle_host_resources(HostsCount, HOSTS),
+    write("Done host data"),
+    Response = [1].
     
 
 dispatch_command(payload(_Length, _Idx, [3 |Body]), Response) :- handle_topology_map(Body,Response).
-dispatch_command(payload(_Length, _Idx, [10 |Body]), Response) :- handle_resources(Body,Response).
+dispatch_command(payload(Length, _Idx, [10 |Body]), Response) :- handle_resources(Body,Response,Length).
 
 
 reverse_body(payload(Length, Idx, Acc), (payload(Length,Idx,Body))):-reverse(Acc, Body).
